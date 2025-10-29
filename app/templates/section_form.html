@@ -1,0 +1,463 @@
+<!-- ...existing code... -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row align-items-start no-gutters" style="min-height:70vh; direction:rtl; margin-right:0; padding-right:0;">
+    <div class="col-12 col-lg-4 mb-4 d-flex" style="margin-right:0;padding-right:0;">
+        <div class="card w-100" style="max-width:320px;">
+            <div class="card-header text-end">
+                <h3>المنطقة {{ section }}</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="dataForm">
+                    <!-- حقل التسلسل - يتم تعبئته تلقائياً -->
+                    <div class="mb-2 text-end">
+                        <label for="تسلسل" class="form-label">تسلسل</label>
+                        <input type="number" class="form-control" id="تسلسل" name="تسلسل" readonly>
+                        <div class="form-text">سيتم تعبئة هذا الحقل تلقائياً</div>
+                    </div>
+
+                    <!-- حقل الاسم باللغة العربية -->
+                    <div class="mb-2 text-end">
+                        <label for="الاسم" class="form-label">الاسم (بالعربية)</label>
+                        <input type="text" class="form-control" id="الاسم" name="الاسم" required 
+                               dir="rtl" lang="ar" placeholder="الأسم باللغة العربية فقط">
+                    </div>
+
+                    <!-- حقل الاسم باللغة الإنجليزية -->
+                    <div class="mb-2 text-end">
+                        <label for="الاسم_الإنجليزي" class="form-label">الاسم (بالإنجليزية)</label>
+                        <input type="text" class="form-control" id="الاسم_الإنجليزي" name="الاسم_الإنجليزي" required 
+                               dir="ltr" lang="en" placeholder="Name in English only">
+                    </div>
+
+                    <!-- حقل كلمة السر مخفي -->
+                    <div class="mb-2 text-end">
+                        <label for="كلمة_السر" class="form-label">كلمة السر</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="كلمة_السر" name="كلمة_السر" required 
+                                   placeholder="أدخل كلمة السر">
+                            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                <i class="bi bi-eye" id="toggleIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- حقل القسم -->
+                    <div class="mb-2 text-end">
+                        <label for="القسم" class="form-label">القسم</label>
+                        <input type="text" class="form-control" id="القسم" name="القسم" required>
+                    </div>
+
+                    <!-- حقل اسم المشرف -->
+                    <div class="mb-2 text-end">
+                        <label for="اسم المشرف" class="form-label">اسم المشرف</label>
+                        <input type="text" class="form-control" id="اسم المشرف" name="اسم المشرف" required>
+                    </div>
+
+                    <!-- حقل الاتصال -->
+                    <div class="mb-2 text-end">
+                        <label for="الاتصال" class="form-label">الاتصال</label>
+                        <input type="text" class="form-control" id="الاتصال" 
+                               name="الاتصال" required placeholder="أدخل معلومات الاتصال">
+                    </div>
+
+                    <!-- حقل ملاحظات -->
+                    <div class="mb-2 text-end">
+                        <label for="ملاحظات" class="form-label">ملاحظات</label>
+                        <textarea class="form-control" id="ملاحظات" name="ملاحظات" rows="3"></textarea>
+                    </div>
+                    <div class="row justify-content-center text-center mt-3">
+                        <div class="col-auto mb-2">
+                            <button type="submit" class="btn btn-primary px-3">حفظ البيانات</button>
+                        </div>
+                        <div class="col-auto mb-2">
+                            <button type="button" class="btn btn-secondary px-3" onclick="window.print()">
+                                <i class="bi bi-printer"></i> طباعة
+                            </button>
+                        </div>
+                        <div class="col-auto mb-2">
+                            <div class="dropdown">
+                                <button class="btn btn-success dropdown-toggle px-3" type="button" data-bs-toggle="dropdown">
+                                    <i class="bi bi-download"></i> تصدير
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="{{ url_for('export_data', section=section, format='xlsx') }}">Excel</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('export_data', section=section, format='csv') }}">CSV</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-8 mb-4 d-flex" style="margin-right:0;padding-right:0;">
+        <div class="card w-100" style="min-width:340px;">
+            <div class="card-header text-end">
+                <h3>البيانات المسجلة</h3>
+            </div>
+            <div class="card-body p-0">
+
+                <div class="table-responsive data-scroll-area" style="max-height:65vh;overflow-y:auto;">
+                    <table class="table table-striped table-bordered text-end mb-0 data-table-fixed" id="dataTable">
+                        <thead class="table-head-sticky">
+                            <tr>
+                                {% for field in fields %}
+                                <th class="resizable-col">{{ field }}<div class="resize-handle"></div></th>
+                                {% endfor %}
+                                <th class="resizable-col">تاريخ الإدخال<div class="resize-handle"></div></th>
+                                <th class="resizable-col">التحكم<div class="resize-handle"></div></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            {% if existing_data %}
+                                {% for row in existing_data %}
+                                <tr>
+                                    {% for cell in row %}
+                                    <td>{{ cell }}</td>
+                                    {% endfor %}
+                                    <td>
+                                        <button type="button" class="btn btn-sm btn-warning edit-row">تعديل</button>
+                                        <button type="button" class="btn btn-sm btn-danger delete-row">حذف</button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+
+
+// --- Resizable Columns Like Excel ---
+const dataTable = document.getElementById('dataTable');
+if (dataTable) {
+    let startX, startWidth, colIdx, resizingTh;
+    dataTable.querySelectorAll('th.resizable-col').forEach((th, idx) => {
+        const handle = th.querySelector('.resize-handle');
+        th.style.position = 'relative';
+        th.style.minWidth = '60px';
+        th.style.width = th.offsetWidth + 'px';
+        handle.style.position = 'absolute';
+        handle.style.top = 0;
+        handle.style.left = '0';
+        handle.style.right = '-4px';
+        handle.style.width = '8px';
+        handle.style.cursor = 'col-resize';
+        handle.style.height = '100%';
+        handle.style.zIndex = 10;
+        handle.addEventListener('mousedown', function(e) {
+            startX = e.pageX;
+            resizingTh = th;
+            startWidth = th.offsetWidth;
+            colIdx = idx;
+            document.body.style.cursor = 'col-resize';
+            document.addEventListener('mousemove', resizeCol);
+            document.addEventListener('mouseup', stopResizeCol);
+            e.preventDefault();
+            e.stopPropagation();
+        });
+    });
+    function resizeCol(e) {
+        if (!resizingTh) return;
+        let newWidth = Math.max(60, startWidth + (e.pageX - startX));
+        resizingTh.style.width = newWidth + 'px';
+        // Resize all tds in this column
+        dataTable.querySelectorAll('tr').forEach(row => {
+            let cell = row.children[colIdx];
+            if (cell) cell.style.width = newWidth + 'px';
+        });
+    }
+    function stopResizeCol() {
+        document.body.style.cursor = '';
+        document.removeEventListener('mousemove', resizeCol);
+        document.removeEventListener('mouseup', stopResizeCol);
+        resizingTh = null;
+    }
+}
+
+// متغير لتتبع الصف قيد التعديل
+let editingRowIndex = null;
+
+// إرسال البيانات
+document.getElementById('dataForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    // Simple client-side validation for contact pattern
+    const contactInput = document.getElementById('الاتصال');
+    if (contactInput && !contactInput.checkValidity()) {
+        alert('يرجى إدخال رقم اتصال صالح. مثال: +966501234567');
+        contactInput.focus();
+        return;
+    }
+
+    // تحويل بيانات النموذج إلى كائن JSON
+    const data = {};
+    const formData = new FormData(this);
+    formData.forEach((v, k) => { data[k] = v; });
+
+    // تحديد الرابط الصحيح بناءً على نوع العملية
+    console.log('المسار الحالي:', window.location.pathname);
+
+    // استخدام المسار الحالي مباشرةً وإضافة /add أو /update
+    let url;
+    if (editingRowIndex !== null) {
+        url = window.location.pathname + '/update';
+        data['row_index'] = editingRowIndex;
+    } else {
+        url = window.location.pathname + '/add';
+    }
+
+    console.log('الرابط النهائي:', url);
+
+    // تحويل البيانات إلى JSON مع التأكد من خلوها من أخطاء الترميز
+    const jsonData = JSON.stringify(data);
+    console.log('إرسال البيانات:', jsonData);
+
+    let fetchOptions = {
+        method: 'POST',
+        headers: { 
+            'Content-Type': 'application/json; charset=utf-8',
+            'Accept': 'application/json'
+        },
+        body: jsonData,
+        credentials: 'same-origin'
+    };
+
+    fetch(url, fetchOptions)
+    .then(response => {
+        console.log('استجابة الخادم:', response);
+        console.log('حالة الاستجابة:', response.status);
+        console.log('رؤوس الاستجابة:', [...response.headers.entries()]);
+
+        // التحقق من نوع المحتوى قبل محاولة تحليل JSON
+        const contentType = response.headers.get('content-type');
+        console.log('نوع المحتوى:', contentType);
+
+        // طريقة بديلة لتحليل الاستجابة
+        return response.clone().text().then(text => {
+            console.log('نص الاستجابة الكامل:', text);
+
+            // محاولة تحليل النص كـ JSON
+            try {
+                return JSON.parse(text);
+            } catch (e) {
+                console.error('فشل تحليل JSON:', e);
+
+                // إذا لم يكن المحتوى JSON، حاول فهم المشكلة
+                if (!contentType || !contentType.includes('application/json')) {
+                    console.error('الخادم لم يرجع استجابة JSON. نوع المحتوى:', contentType);
+                    throw new Error(`الخادم لم يرجع استجابة JSON صالحة. النص المستلم: ${text.substring(0, 200)}`);
+                } else {
+                    throw new Error(`فشل تحليل JSON رغم أن نوع المحتوى هو JSON: ${e.message}`);
+                }
+            }
+        });
+    })
+    .then(data => {
+        console.log('رد الخادم بعد الحفظ:', data);
+        if (data && data.status === 'success') {
+            alert(data.message || 'تم حفظ البيانات بنجاح');
+            // إعادة تحميل البيانات المسجلة بعد الحفظ
+            fetch(window.location.pathname + '?ajax=1')
+                .then(resp => resp.text())
+                .then(html => {
+                    // استخراج tbody الجديد واستبداله
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const newTbody = doc.getElementById('tableBody');
+                    if (newTbody) {
+                        document.getElementById('tableBody').innerHTML = newTbody.innerHTML;
+                        // إعادة ربط الأحداث بالأزرار الجديدة
+                        attachRowEventListeners();
+                    }
+                });
+            this.reset();
+            editingRowIndex = null;
+
+            // إطلاق حدث تحديث البيانات لتحديث التسلسل
+            document.dispatchEvent(new Event('dataUpdated'));
+        } else {
+            // show detailed server message if provided
+            const msg = (data && data.message) ? data.message : 'حدث خطأ أثناء حفظ البيانات';
+            alert(msg);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        console.error('Error stack:', error.stack);
+        alert('حدث خطأ أثناء حفظ البيانات: ' + (error.message || error));
+    });
+});
+
+// دالة لربط أحداث الأزرار بالصفوف
+function attachRowEventListeners() {
+    // أزرار التعديل
+    document.querySelectorAll('.edit-row').forEach(button => {
+        button.addEventListener('click', function() {
+            const row = this.closest('tr');
+            const rowIndex = Array.from(row.parentNode.children).indexOf(row);
+            editingRowIndex = rowIndex;
+
+            // ملء النموذج ببيانات الصف المحدد
+            const cells = row.querySelectorAll('td');
+            // نستخدم 11 عمودًا للبيانات (بدون تاريخ الإدخال وأزرار التحكم)
+            const fields = ['تسلسل', 'الاسم', 'الاسم_الإنجليزي', 'كلمة_السر', 'القسم', 'اسم المشرف', 'الاتصال', 'ملاحظات', 'حالة_النشاط', 'الفرع', 'ملاحظات_إضافية'];
+
+            fields.forEach((field, index) => {
+                const input = document.getElementById(field);
+                if (input && cells[index]) {
+                    input.value = cells[index].textContent;
+                }
+            });
+
+            // تمرير إلى أعلى الصفحة لرؤية النموذج
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // تغيير نص الزر للإشارة إلى عملية التعديل
+            document.querySelector('#dataForm button[type="submit"]').textContent = 'تحديث البيانات';
+        });
+    });
+
+    // أزرار الحذف
+    document.querySelectorAll('.delete-row').forEach(button => {
+        button.addEventListener('click', function() {
+            const row = this.closest('tr');
+            const rowIndex = Array.from(row.parentNode.children).indexOf(row);
+
+            if (confirm('هل أنت متأكد من أنك تريد حذف هذا السجل؟ لا يمكن التراجع عن هذا الإجراء.')) {
+                const data = {
+                    row_index: rowIndex
+                };
+
+                fetch(window.location.pathname + '/delete', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data),
+                    credentials: 'same-origin'
+                })
+                .then(response => {
+                    // تحقق من نوع المحتوى قبل محاولة تحليل JSON
+                    const contentType = response.headers.get('content-type');
+                    if (contentType && contentType.includes('application/json')) {
+                        return response.json();
+                    } else {
+                        // إذا لم يكن JSON، احصل على النص كـ HTML
+                        return response.text().then(text => {
+                            throw new Error('الخادم لم يرجع استجابة JSON. قد يكون هناك خطأ في الخادم.');
+                        });
+                    }
+                })
+                .then(data => {
+                    if (data && data.status === 'success') {
+                        alert(data.message || 'تم حذف السجل بنجاح');
+                        // إطلاق حدث تحديث البيانات لتحديث التسلسل
+                        document.dispatchEvent(new Event('dataUpdated'));
+                        // إعادة تحميل البيانات
+                        window.location.reload(); // استخدام إعادة تحميل الصفحة بدلاً من AJAX
+                    } else {
+                        const msg = (data && data.message) ? data.message : 'حدث خطأ أثناء حذف البيانات';
+                        alert(msg);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('حدث خطأ أثناء حذف البيانات: ' + (error.message || error));
+                });
+            }
+        });
+    });
+}
+
+// عند تحميل الصفحة، قم بربط أحداث الأزرار
+document.addEventListener('DOMContentLoaded', function() {
+    attachRowEventListeners();
+
+    // إضافة وظيفة إظهار/إخفاء كلمة السر
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('كلمة_السر');
+    const toggleIcon = document.getElementById('toggleIcon');
+
+    if (togglePassword && passwordInput && toggleIcon) {
+        togglePassword.addEventListener('click', function() {
+            // تبديل نوع حقل كلمة السر
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+
+            // تغيير الأيقونة
+            toggleIcon.setAttribute('class', type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash');
+        });
+    }
+
+    // إضافة تحقق من اللغة في حقول الاسم
+    const arabicNameInput = document.getElementById('الاسم');
+    const englishNameInput = document.getElementById('الاسم_الإنجليزي');
+
+    if (arabicNameInput) {
+        arabicNameInput.addEventListener('input', function() {
+            // التحقق من أن النص باللغة العربية
+            const arabicRegex = /^[؀-ۿ\s]+$/;
+            if (!arabicRegex.test(this.value) && this.value !== '') {
+                this.setCustomValidity('يجب إدخال الاسم باللغة العربية فقط');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+    }
+
+    if (englishNameInput) {
+        englishNameInput.addEventListener('input', function() {
+            // التحقق من أن النص باللغة الإنجليزية
+            const englishRegex = /^[a-zA-Z\s]+$/;
+            if (!englishRegex.test(this.value) && this.value !== '') {
+                this.setCustomValidity('يجب إدخال الاسم باللغة الإنجليزية فقط');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+    }
+
+    // تحميل البيانات الأولية للجدول وحساب التسلسل التالي
+    function updateSequenceNumber() {
+        fetch(window.location.pathname + '?ajax=1')
+            .then(response => response.text())
+            .then(html => {
+                // استخراج tbody الجديد
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const newTbody = doc.getElementById('tableBody');
+                if (newTbody) {
+                    // حساب التسلسل التالي
+                    const rows = newTbody.querySelectorAll('tr');
+                    const nextSequence = rows.length + 1;
+                    document.getElementById('تسلسل').value = nextSequence;
+                    console.log(`تم تحديث التسلسل إلى: ${nextSequence}`);
+                }
+            })
+            .catch(error => {
+                console.error('خطأ في تحميل البيانات:', error);
+                // في حالة الخطأ، ابدأ بالرقم 1
+                document.getElementById('تسلسل').value = 1;
+            });
+    }
+
+    // استدعاء الدالة فوراً عند تحميل الصفحة
+    updateSequenceNumber();
+
+    // تحديث التسلسل بعد كل عملية حفظ أو حذف
+    document.addEventListener('dataUpdated', function() {
+        updateSequenceNumber();
+    });
+});
+</script>
+{% endblock %}

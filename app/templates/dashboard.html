@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2>لوحة التحكم</h2>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>إحصائيات السجلات حسب القسم</h5>
+            </div>
+            <div class="card-body">
+                <div id="sectionChart"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>النشاط اليومي</h5>
+            </div>
+            <div class="card-body">
+                <div id="activityChart"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>تصدير البيانات</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for section in sections %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6>{{ section }}</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex gap-2">
+                                    <a href="{{ url_for('export_data', section=section, format='xlsx') }}" class="btn btn-success btn-sm">
+                                        <i class="bi bi-file-excel"></i> Excel
+                                    </a>
+                                    <a href="{{ url_for('export_data', section=section, format='csv') }}" class="btn btn-secondary btn-sm">
+                                        <i class="bi bi-file-text"></i> CSV
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Sample charts using Plotly.js
+const sectionData = {
+    values: [10, 15, 20, 25, 30, 35, 40, 45, 50, 55],
+    labels: {{ sections|tojson }},
+    type: 'pie'
+};
+
+const activityData = {
+    x: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'],
+    y: [23, 45, 56, 78, 90],
+    type: 'bar'
+};
+
+Plotly.newPlot('sectionChart', [sectionData]);
+Plotly.newPlot('activityChart', [activityData]);
+</script>
+{% endblock %}

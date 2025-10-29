@@ -1,0 +1,114 @@
+<div class="table-responsive data-scroll-area" style="max-height:65vh;overflow-y:auto;">
+    <table class="table table-striped table-bordered text-end mb-0 data-table-fixed" id="dataTable">
+        <thead class="table-head-sticky">
+            <tr>
+                {% for field in fields %}
+                <th class="resizable-col">{{ field }}<div class="resize-handle"></div></th>
+                {% endfor %}
+                <th class="resizable-col">تاريخ الإدخال<div class="resize-handle"></div></th>
+                <th class="resizable-col">التحكم<div class="resize-handle"></div></th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            {% if existing_data %}
+                {% for row in existing_data %}
+                <tr>
+                    {% for cell in row %}
+                    <td>{{ cell }}</td>
+                    {% endfor %}
+                    <td>
+                        <button type="button" class="btn btn-sm btn-warning edit-row">تعديل</button>
+                        <button type="button" class="btn btn-sm btn-danger delete-row">حذف</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+// إعادة ربط الأحداث بالأزرار
+function attachRowEventListeners() {
+    // أزرار التعديل
+    document.querySelectorAll('.edit-row').forEach(button => {
+        button.addEventListener('click', function() {
+            const row = this.closest('tr');
+            const rowIndex = Array.from(row.parentNode.children).indexOf(row);
+            window.parent.editingRowIndex = rowIndex;
+
+            // ملء النموذج ببيانات الصف المحدد
+            const cells = row.querySelectorAll('td');
+            // نستخدم 11 عمودًا للبيانات (بدون تاريخ الإدخال وأزرار التحكم)
+            const fields = ['تسلسل', 'الاسم', 'الاسم_الإنجليزي', 'كلمة_السر', 'القسم', 'اسم المشرف', 'الاتصال', 'ملاحظات', 'حالة_النشاط', 'الفرع', 'ملاحظات_إضافية'];
+
+            fields.forEach((field, index) => {
+                const input = window.parent.document.getElementById(field);
+                if (input && cells[index]) {
+                    input.value = cells[index].textContent;
+                }
+            });
+
+            // تمرير إلى أعلى الصفحة لرؤية النموذج
+            window.parent.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // تغيير نص الزر للإشارة إلى عملية التعديل
+            window.parent.document.querySelector('#dataForm button[type="submit"]').textContent = 'تحديث البيانات';
+        });
+    });
+
+    // أزرار الحذف
+    document.querySelectorAll('.delete-row').forEach(button => {
+        button.addEventListener('click', function() {
+            const row = this.closest('tr');
+            const rowIndex = Array.from(row.parentNode.children).indexOf(row);
+
+            if (confirm('هل أنت متأكد من أنك تريد حذف هذا السجل؟ لا يمكن التراجع عن هذا الإجراء.')) {
+                const data = {
+                    row_index: rowIndex
+                };
+
+                fetch(window.location.pathname + '/delete', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data),
+                    credentials: 'same-origin'
+                })
+                .then(response => {
+                    // تحقق من نوع المحتوى قبل محاولة تحليل JSON
+                    const contentType = response.headers.get('content-type');
+                    if (contentType && contentType.includes('application/json')) {
+                        return response.json();
+                    } else {
+                        // إذا لم يكن JSON، احصل على النص كـ HTML
+                        return response.text().then(text => {
+                            throw new Error('الخادم لم يرجع استجابة JSON. قد يكون هناك خطأ في الخادم.');
+                        });
+                    }
+                })
+                .then(data => {
+                    if (data && data.status === 'success') {
+                        alert(data.message || 'تم حذف السجل بنجاح');
+                        // إعادة تحميل الصفحة
+                        window.parent.location.reload();
+                    } else {
+                        const msg = (data && data.message) ? data.message : 'حدث خطأ أثناء حذف البيانات';
+                        alert(msg);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('حدث خطأ أثناء حذف البيانات: ' + (error.message || error));
+                });
+            }
+        });
+    });
+}
+
+// عند تحميل الصفحة، قم بربط أحداث الأزرار
+document.addEventListener('DOMContentLoaded', function() {
+    attachRowEventListeners();
+});
+</script>

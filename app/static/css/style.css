@@ -1,0 +1,132 @@
+.resizable-col {
+    position: relative;
+    min-width: 60px;
+    user-select: none;
+}
+.resize-handle {
+    position: absolute;
+    top: 0;
+    right: -4px;
+    width: 8px;
+    height: 100%;
+    cursor: col-resize;
+    z-index: 10;
+}
+.resizable-col:hover .resize-handle {
+    background: rgba(0,0,0,0.07);
+}
+.data-table-fixed thead.table-head-sticky tr {
+    position: sticky;
+    top: 0;
+    background: #f8f9fa;
+    z-index: 2;
+}
+
+.data-table-fixed thead th {
+    background: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+}
+.data-scroll-area {
+    max-height: 65vh;
+    overflow-y: auto;
+    overflow-x: auto;
+    border-radius: 0 0 8px 8px;
+    background: transparent;
+}
+
+body {
+    font-family: 'tajawal';
+    background-color: #eaeaea;
+    position: relative;
+    min-height: 100vh;
+}
+
+#bg-logo {
+    position: fixed;
+    z-index: 0;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 1.9;
+    width: 60vw;
+    max-width: 700px;
+    min-width: 300px;
+    pointer-events: none;
+    user-select: none;
+}
+
+.navbar, .card, .card-header, .form-control {
+    position: relative;
+    z-index: 2;
+}
+
+.navbar {
+    margin-bottom: 0;
+    background: rgba(44, 62, 80, 0.95) !important;
+    box-shadow: 2px 0 8px rgba(0,0,0,0.08);
+    min-height: 100vh;
+    width: 220px;
+    position: fixed;
+    right: 0;
+    top: 0;
+    border-radius: 0 0 0 24px;
+    padding-bottom: 2rem;
+    z-index: 10;
+}
+
+.container, .container-fluid, .container.mt-4 {
+    margin-right: 230px !important;
+    padding-right: 0 !important;
+}
+
+.no-side-padding {
+    padding-right: 0 !important;
+    margin-right: 0 !important;
+}
+
+.no-gutters {
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+}
+
+.navbar-brand, .navbar .nav-link, .navbar span {
+    text-shadow: 0 1px 2px #0002;
+}
+
+.navbar {
+    margin-bottom: 2rem;
+}
+.card {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.692);
+    background-color: rgba(131, 131, 131, 0.13);
+}
+.form-control{
+    background-color: rgba(184, 184, 184, 0.212);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.692);
+}
+.card-header {
+    background-color: rgba(131, 131, 131, 0.212);
+    
+}
+
+.form-label {
+    font-weight: 500;
+}
+
+.alert {
+    border-radius: 0;
+}
+
+.btn-primary {
+    border-color: rgb(180, 180, 180);
+    background-color: rgba(112, 112, 112, 0.322);
+    box-shadow: 0 4px 6px rgba(49, 49, 49, 0.692);
+
+}
+
+.btn-primary:hover {
+    background-color: rgb(97, 97, 97);
+    border-color: rgb(131, 131, 131);
+}
